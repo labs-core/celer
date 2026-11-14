@@ -1,0 +1,12 @@
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# All generated build, simulation, Vivado, and Doxygen outputs
+build/
+
+# Vivado/XSCT working-directory logs
+*.jou
+*.log
+*.str
+.Xil/
