@@ -1,0 +1,78 @@
+--! @file      celer_axi_pkg.vhd
+--! @brief     AMBA AXI4-Lite constants, probe register map, and WSTRB helper.
+--! @see       ARM IHI 0022E (AMBA AXI and ACE Protocol Specification)
+--! @copyright (C) Core Labs. All rights reserved.
+--! @author    Manoel Serafim
+--! SPDX-License-Identifier: GPL-3.0-only
+
+library ieee;
+use ieee.std_logic_1164.all;
+
+--! @brief AXI4-Lite protocol and platform probe shared definitions (VHDL-93/2008 subset).
+--! @see   ARM IHI 0022E Sections A3.4.3, A3.4.4, and B1.1
+package celer_axi_pkg is
+
+    constant C_AXI_DATA_WIDTH  : positive := 32;
+    constant C_AXI_STRB_WIDTH  : positive := 4;
+    constant C_AXI_RESP_OKAY   : std_logic_vector(1 downto 0) := "00";
+    constant C_AXI_RESP_EXOKAY : std_logic_vector(1 downto 0) := "01";
+    constant C_AXI_RESP_SLVERR : std_logic_vector(1 downto 0) := "10";
+    constant C_AXI_RESP_DECERR : std_logic_vector(1 downto 0) := "11";
+
+    -- Register map (must match software/hal/pl/pl_probe.h)
+    constant C_PROBE_ADDR_WIDTH   : positive := 5;
+    constant C_PROBE_MAGIC_ID     : std_logic_vector(31 downto 0) := x"43454C52"; -- "CELR"
+    constant C_PROBE_VERSION      : std_logic_vector(31 downto 0) := x"00010000"; -- v1.0.0
+
+    constant C_PROBE_IDX_ID       : std_logic_vector(2 downto 0) := "000";
+    constant C_PROBE_IDX_VERSION  : std_logic_vector(2 downto 0) := "001";
+    constant C_PROBE_IDX_SCRATCH  : std_logic_vector(2 downto 0) := "010";
+    constant C_PROBE_IDX_CYCLE_LO : std_logic_vector(2 downto 0) := "011";
+    constant C_PROBE_IDX_CYCLE_HI : std_logic_vector(2 downto 0) := "100";
+    constant C_PROBE_IDX_OP_A     : std_logic_vector(2 downto 0) := "101";
+    constant C_PROBE_IDX_OP_B     : std_logic_vector(2 downto 0) := "110";
+    constant C_PROBE_IDX_RES_XOR  : std_logic_vector(2 downto 0) := "111";
+
+    constant C_PROBE_OFF_ID       : std_logic_vector(4 downto 0) := "00000";
+    constant C_PROBE_OFF_VERSION  : std_logic_vector(4 downto 0) := "00100";
+    constant C_PROBE_OFF_SCRATCH  : std_logic_vector(4 downto 0) := "01000";
+    constant C_PROBE_OFF_CYCLE_LO : std_logic_vector(4 downto 0) := "01100";
+    constant C_PROBE_OFF_CYCLE_HI : std_logic_vector(4 downto 0) := "10000";
+    constant C_PROBE_OFF_OP_A     : std_logic_vector(4 downto 0) := "10100";
+    constant C_PROBE_OFF_OP_B     : std_logic_vector(4 downto 0) := "11000";
+    constant C_PROBE_OFF_RES_XOR  : std_logic_vector(4 downto 0) := "11100";
+
+    --! @brief     Apply 4-bit WSTRB byte-lane mask to a 32-bit register word.
+    --! @see       ARM IHI 0022E Section A3.4.3
+    --! @param[in] current_value  Existing 32-bit register value.
+    --! @param[in] write_value    Incoming 32-bit write data.
+    --! @param[in] write_strobe   4-bit byte-enable strobe.
+    --! @return    32-bit masked result.
+    function apply_wstrb (
+        current_value : std_logic_vector(31 downto 0);
+        write_value   : std_logic_vector(31 downto 0);
+        write_strobe  : std_logic_vector(3 downto 0)
+    ) return std_logic_vector;
+
+end package celer_axi_pkg;
+
+package body celer_axi_pkg is
+
+    function apply_wstrb (
+        current_value : std_logic_vector(31 downto 0);
+        write_value   : std_logic_vector(31 downto 0);
+        write_strobe  : std_logic_vector(3 downto 0)
+    ) return std_logic_vector is
+        variable masked_result : std_logic_vector(31 downto 0);
+    begin
+        masked_result := current_value;
+        for byte_index in 0 to 3 loop
+            if write_strobe(byte_index) = '1' then
+                masked_result((8 * byte_index) + 7 downto 8 * byte_index) :=
+                    write_value((8 * byte_index) + 7 downto 8 * byte_index);
+            end if;
+        end loop;
+        return masked_result;
+    end function apply_wstrb;
+
+end package body celer_axi_pkg;
