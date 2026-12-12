@@ -1,0 +1,75 @@
+# Copyright (C) Core Labs — Manoel Augusto de Souza Serafim. All rights reserved.
+# SPDX-License-Identifier: GPL-3.0-only
+# Doxygen configuration (aligned with verum; outputs to build/documentation/)
+
+PROJECT_NAME           = "CELER"
+PROJECT_NUMBER         = "0.1.0"
+PROJECT_BRIEF          = "Zynq-7020 Bare-Metal & Reusable VHDL Platform (DO-254 / DO-178C / AC 20-148)"
+OUTPUT_DIRECTORY       = build/documentation
+
+ALIASES  = "email{1}=\par E-mail:^^\1"
+ALIASES += "github{1}=\par GitHub:^^<a href=\"\1\">\1</a>"
+ALIASES += "optimization=\par Optimization:^^"
+ALIASES += "nonconformity=\par Nonconformity:^^"
+
+INPUT                  = hardware/rtl \
+                         hardware/testbench \
+                         software/include \
+                         software/hal \
+                         software/application \
+                         documentation
+INPUT_ENCODING         = UTF-8
+FILE_PATTERNS          = *.vhd *.h *.c *.S *.md
+RECURSIVE              = YES
+EXCLUDE_PATTERNS       = */build/*
+STRIP_FROM_PATH        = .
+STRIP_FROM_INC_PATH    = software/include
+
+OPTIMIZE_OUTPUT_VHDL   = NO
+INHERIT_DOCS           = YES
+HIDE_SCOPE_NAMES       = NO
+EXTRACT_PACKAGE        = YES
+SOURCE_BROWSER         = YES
+INLINE_SOURCES         = NO
+REFERENCED_BY_RELATION = YES
+REFERENCES_RELATION    = YES
+VERBATIM_HEADERS       = YES
+
+EXTRACT_ALL            = NO
+EXTRACT_PRIVATE        = NO
+EXTRACT_STATIC         = NO
+HIDE_UNDOC_MEMBERS     = YES
+HIDE_UNDOC_CLASSES     = YES
+HIDE_IN_BODY_DOCS      = NO
+INTERNAL_DOCS          = NO
+CASE_SENSE_NAMES       = YES
+SHOW_INCLUDE_FILES     = YES
+SHOW_FILES             = YES
+GENERATE_TODOLIST      = YES
+GENERATE_TESTLIST      = YES
+GENERATE_BUGLIST       = YES
+
+QUIET                  = NO
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = YES
+WARN_AS_ERROR          = NO
+WARN_FORMAT            = "$file:$line: $text"
+
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = NO
+PREDEFINED             = "__attribute__(x)="
+SEARCH_INCLUDES        = YES
+INCLUDE_PATH           = software \
+                         software/include
+
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+GENERATE_TREEVIEW      = YES
+SEARCHENGINE           = YES
+GENERATE_LATEX         = NO
+GENERATE_XML           = YES
+XML_OUTPUT             = xml
+XML_PROGRAMLISTING     = YES
