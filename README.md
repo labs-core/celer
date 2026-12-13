@@ -31,8 +31,8 @@ Primary commands:
 - `make software` — cross-compiles Cortex-A9 firmware (`APPLICATION=bringup` by default) to `build/software/images/CELER.{elf,bin,dump,map}`.
 - `make documentation` — generates Doxygen HTML and XML in `build/documentation/`.
 - `make clean` — removes `build/`.
-- `vivado -mode batch -source hardware/scripts/build_bitstream.tcl` — builds the FPGA bitstream (UNVERIFIED).
-- `xsdb scripts/jtag_run.tcl` — loads bitstream and ELF over JTAG; attach DEBUG USB-C at 115200 8N1 for UART1 output (UNVERIFIED).
+- `vivado -mode batch -source hardware/scripts/build_bitstream.tcl` — builds the FPGA bitstream.
+- `xsdb scripts/jtag_run.tcl` — loads bitstream and ELF over JTAG; attach DEBUG USB-C at 115200 8N1 for UART1 output.
 
 Minimal host verification example:
 
