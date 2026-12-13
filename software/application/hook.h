@@ -1,9 +1,9 @@
 /**
  * @file      hook.h
  * @brief     Boot-to-application entry handoff contract.
- * @copyright (C) Core Labs. All rights reserved.
+ * @Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
  * @author    Manoel Serafim
- * SPDX-License-Identifier: GPL-3.0-only
+ * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 #ifndef CELER_HOOK_H_
 #define CELER_HOOK_H_

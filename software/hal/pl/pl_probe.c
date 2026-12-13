@@ -1,9 +1,9 @@
 /**
  * @file      pl_probe.c
  * @brief     MMIO driver implementation for the PL AXI4-Lite platform probe.
- * @copyright (C) Core Labs. All rights reserved.
+ * @Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
  * @author    Manoel Serafim
- * SPDX-License-Identifier: GPL-3.0-only
+ * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 #include "hal/pl/pl_probe.h"
 #include "directives.h"

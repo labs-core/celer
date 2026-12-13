@@ -1,9 +1,9 @@
 /**
  * @file      bringup.c
  * @brief     Zynq-7020 platform bring-up self-test and interactive UART echo.
- * @copyright (C) Core Labs. All rights reserved.
+ * @Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
  * @author    Manoel Serafim
- * SPDX-License-Identifier: GPL-3.0-only
+ * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 #include "application/hook.h"
 #include "hal/uart/uart1.h"

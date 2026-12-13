@@ -2,9 +2,9 @@
  * @file      types.h
  * @brief     Freestanding fixed-width types, MMIO qualifiers, and status codes.
  * @see       ISO/IEC 9899:2011, ARM IHI 0042F Section 4.1
- * @copyright (C) Core Labs. All rights reserved.
+ * @Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
  * @author    Manoel Serafim
- * SPDX-License-Identifier: GPL-3.0-only
+ * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 #ifndef CELER_TYPES_H_
 #define CELER_TYPES_H_

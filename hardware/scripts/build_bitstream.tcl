@@ -1,5 +1,5 @@
-# Copyright (C) Core Labs — Manoel Augusto de Souza Serafim. All rights reserved.
-# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # Reproducible Vivado bitstream build for PlutoSky-7020 (XC7Z020-CLG400-2)
 # Usage: vivado -mode batch -source hardware/scripts/build_bitstream.tcl
 

@@ -1,9 +1,9 @@
 --! @file      celer_axi_probe.vhd
 --! @brief     AXI4-Lite platform bring-up probe peripheral for Zynq-7020 PL.
 --! @see       ARM IHI 0022E (AMBA AXI4-Lite), AMD UG585 (Zynq-7000 TRM)
---! @copyright (C) Core Labs. All rights reserved.
+--! @Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
 --! @author    Manoel Serafim
---! SPDX-License-Identifier: GPL-3.0-only
+--! SPDX-License-Identifier: AGPL-3.0-or-later
 
 library ieee;
 use ieee.std_logic_1164.all;

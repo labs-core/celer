@@ -2,9 +2,9 @@
  * @file      uart1.c
  * @brief     Zynq-7000 PS UART1 bounded-polling driver implementation.
  * @see       AMD UG585 Chapter 19 & Appendix B.33
- * @copyright (C) Core Labs. All rights reserved.
+ * @Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
  * @author    Manoel Serafim
- * SPDX-License-Identifier: GPL-3.0-only
+ * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 #include "hal/uart/uart1.h"
 #include "directives.h"

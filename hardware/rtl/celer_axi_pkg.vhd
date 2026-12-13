@@ -1,9 +1,9 @@
 --! @file      celer_axi_pkg.vhd
 --! @brief     AMBA AXI4-Lite constants, probe register map, and WSTRB helper.
 --! @see       ARM IHI 0022E (AMBA AXI and ACE Protocol Specification)
---! @copyright (C) Core Labs. All rights reserved.
+--! @Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
 --! @author    Manoel Serafim
---! SPDX-License-Identifier: GPL-3.0-only
+--! SPDX-License-Identifier: AGPL-3.0-or-later
 
 library ieee;
 use ieee.std_logic_1164.all;

@@ -2,9 +2,9 @@
  * @file      pl_probe.h
  * @brief     MMIO driver API for the PL AXI4-Lite platform probe (0x43C0_0000).
  * @see       ARM IHI 0022E Section B1.1, AMD UG585 Table 4-1
- * @copyright (C) Core Labs. All rights reserved.
+ * @Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
  * @author    Manoel Serafim
- * SPDX-License-Identifier: GPL-3.0-only
+ * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 #ifndef CELER_PL_PROBE_H_
 #define CELER_PL_PROBE_H_

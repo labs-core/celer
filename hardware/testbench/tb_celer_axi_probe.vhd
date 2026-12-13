@@ -1,9 +1,9 @@
 --! @file      tb_celer_axi_probe.vhd
 --! @brief     Self-checking GHDL testbench for celer_axi_probe (T1..T8 + AXI4-Lite monitor).
 --! @see       ARM IHI 0022E, RTCA DO-254 Section 6.2
---! @copyright (C) Core Labs. All rights reserved.
+--! @Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
 --! @author    Manoel Serafim
---! SPDX-License-Identifier: GPL-3.0-only
+--! SPDX-License-Identifier: AGPL-3.0-or-later
 
 library ieee;
 use ieee.std_logic_1164.all;

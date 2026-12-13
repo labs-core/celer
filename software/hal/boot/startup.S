@@ -2,9 +2,9 @@
  * @file      startup.S
  * @brief     ARMv7-A Cortex-A9 exception vector table and bare-metal reset entry.
  * @see       ARM DDI 0406C Sections B1.8.1, B4.1.106, B4.1.130, B4.1.156; AMD UG585 Ch. 3
- * @copyright (C) Core Labs. All rights reserved.
+ * @Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
  * @author    Manoel Serafim
- * SPDX-License-Identifier: GPL-3.0-only
+ * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 .syntax unified
 .arm

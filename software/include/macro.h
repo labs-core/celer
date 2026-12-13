@@ -2,9 +2,9 @@
  * @file      macro.h
  * @brief     Compiler attributes, ARMv7-A barriers, CPSR IRQ masking, and MMIO accessors.
  * @see       ARM DDI 0406C Sections A8.8.42, A8.8.43, A8.8.53, B9.3
- * @copyright (C) Core Labs. All rights reserved.
+ * @Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
  * @author    Manoel Serafim
- * SPDX-License-Identifier: GPL-3.0-only
+ * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 #ifndef CELER_MACRO_H_
 #define CELER_MACRO_H_

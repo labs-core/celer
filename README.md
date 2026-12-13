@@ -2,48 +2,59 @@
 
 Bare-metal Zynq-7020 (XC7Z020-CLG400-2) firmware and VHDL platform for the OpenSourceSDRLab PlutoSky-R1.
 
-## Layout
+## Purpose
 
-```text
-celer/
-├── hardware/
-│   ├── rtl/            Synthesizable VHDL (AXI4-Lite probe and reusable Ascon core)
-│   ├── testbench/      GHDL verification testbenches and NIST SP 800-232 KATs
-│   ├── constraints/    Board XDC timing constraints
-│   └── scripts/        Vivado block design and bitstream batch Tcl
-├── software/
-│   ├── include/        Memory map, fixed-width types, ARMv7-A barriers and MMIO
-│   ├── hal/            Startup/vectors, UART1 driver, PL AXI4-Lite probe driver
-│   ├── application/    Entry hook and bring-up self-test (APPLICATION=bringup)
-│   ├── linker/         Z7020.ld DDR3 memory and stack layout
-│   └── Makefile        LLVM Cortex-A9 bare-metal build
-├── documentation/      Referenced standards, datasheets, and board manuals
-├── scripts/            Volatile XSDB JTAG loader (bitstream + ELF)
-├── Makefile            Top-level build entry point
-├── Doxyfile            Doxygen configuration
-├── LICENSE             GNU General Public License v3.0
-├── CLA.md              Contributor License Agreement (Copyright Assignment)
-└── CONTRIBUTING.md     Contribution policy
+Provides synthesizable VHDL-93 RTL (AXI4-Lite probe and NIST SP 800-232 Ascon core), GHDL verification testbenches, Vivado batch scripts, and freestanding C11/ARMv7-A Cortex-A9 firmware for the PlutoSky-R1 board. Volatile JTAG loading leaves onboard QSPI flash and microSD storage unmodified, restoring stock firmware on power cycle. Bitstream synthesis and target execution require AMD Vivado/XSDB and physical hardware; host verification executes RTL simulation and firmware cross-compilation.
+
+## Installation
+
+Required tools:
+
+- LLVM (`clang`, `ld.lld`, `llvm-objcopy`, `llvm-objdump`) with `armv7a-none-eabi` target support
+- GHDL (VHDL-93 / VHDL-2008)
+- GNU Make
+- Python 3
+- Optional: Doxygen (`make documentation`), AMD Vivado and XSDB (bitstream build and JTAG load)
+
+Build RTL simulation and bare-metal firmware:
+
+```sh
+make simulation
+make software
 ```
 
 ## Usage
 
+Primary commands:
+
+- `make simulation` — compiles VHDL-93 RTL and runs GHDL testbenches (`build/simulation/`).
+- `make software` — cross-compiles Cortex-A9 firmware (`APPLICATION=bringup` by default) to `build/software/images/CELER.{elf,bin,dump,map}`.
+- `make documentation` — generates Doxygen HTML and XML in `build/documentation/`.
+- `make clean` — removes `build/`.
+- `vivado -mode batch -source hardware/scripts/build_bitstream.tcl` — builds the FPGA bitstream (UNVERIFIED).
+- `xsdb scripts/jtag_run.tcl` — loads bitstream and ELF over JTAG; attach DEBUG USB-C at 115200 8N1 for UART1 output (UNVERIFIED).
+
+Minimal host verification example:
+
 ```sh
-make simulation         # VHDL-93 check + GHDL simulation -> build/simulation/
-make software           # Cortex-A9 firmware build        -> build/software/
-make documentation      # Doxygen HTML/XML                -> build/documentation/
-make clean              # Remove build/
+make simulation
 ```
 
-Bitstream build and volatile JTAG run (leaves QSPI and microSD untouched; power-cycle to restore stock firmware):
+Expected output (final report lines):
 
-```sh
-vivado -mode batch -source hardware/scripts/build_bitstream.tcl
-xsdb scripts/jtag_run.tcl
+```text
+tb_celer_axi_probe.vhd:311:9:@2115ns:(report note): PASS: tb_celer_axi_probe (T1..T8 + continuous AXI4-Lite protocol checker passed)
+tb_ascon_core.vhd:670:9:@20345ns:(report note): PASS: tb_ascon_core (T1..T8 NIST SP 800-232 AEAD128, Hash256, XOF128, CXOF128 passed)
 ```
 
-Connect the DEBUG USB-C port at 115200 8N1 for console output.
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. All contributions require acceptance of the [Core Labs Contributor License Agreement](https://core.onl/cla/).
 
 ## License
 
-Licensed under GNU GPL v3.0 ([LICENSE](LICENSE)). Contributions require copyright assignment under [CLA.md](CLA.md).
+GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`).
+
+Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs.
+
+See [LICENSE](LICENSE) for the full license text. Third-party standards, datasheets, and board manuals under `documentation/references/` are excluded from this license and retain their respective upstream copyrights.

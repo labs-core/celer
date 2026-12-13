@@ -1,5 +1,5 @@
-# Copyright (C) Core Labs — Manoel Augusto de Souza Serafim. All rights reserved.
-# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # Volatile XSDB JTAG loader for PlutoSky-7020 (does not touch QSPI/SD)
 # Usage: xsdb scripts/jtag_run.tcl
 

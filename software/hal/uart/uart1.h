@@ -2,9 +2,9 @@
  * @file      uart1.h
  * @brief     Zynq-7000 PS UART1 bounded-polling driver API (MIO 8..9).
  * @see       AMD UG585 Chapter 19 & Appendix B.33
- * @copyright (C) Core Labs. All rights reserved.
+ * @Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
  * @author    Manoel Serafim
- * SPDX-License-Identifier: GPL-3.0-only
+ * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 #ifndef CELER_UART1_H_
 #define CELER_UART1_H_

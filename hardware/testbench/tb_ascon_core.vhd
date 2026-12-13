@@ -1,9 +1,9 @@
 --! @file      tb_ascon_core.vhd
 --! @brief     NIST SP 800-232 Known-Answer Testbench for ascon_core and ascon_permutation.
 --! @see       https://doi.org/10.6028/NIST.SP.800-232
---! @copyright (C) Core Labs. All rights reserved.
+--! @Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
 --! @author    Manoel Serafim
---! SPDX-License-Identifier: GPL-3.0-only
+--! SPDX-License-Identifier: AGPL-3.0-or-later
 
 library ieee;
 use ieee.std_logic_1164.all;

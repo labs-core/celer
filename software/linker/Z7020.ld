@@ -2,9 +2,9 @@
  * @file      Z7020.ld
  * @brief     Zynq-7020 (PlutoSky-R1, 1 GB DDR3) bare-metal linker script.
  * @see       AMD UG585 Table 4-1, ARM DDI 0406C B4.1.156, ARM IHI 0042F 5.2.1.2
- * @copyright (C) Core Labs. All rights reserved.
+ * @Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
  * @author    Manoel Serafim
- * SPDX-License-Identifier: GPL-3.0-only
+ * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 ENTRY(_reset_handler)
 

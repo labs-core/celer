@@ -2,9 +2,9 @@
  * @file      directives.h
  * @brief     Zynq-7020 physical memory map and compile-time platform constants.
  * @see       AMD UG585 Table 4-1, Chapter 7, Chapter 25, Appendices B.28 & B.33
- * @copyright (C) Core Labs. All rights reserved.
+ * @Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
  * @author    Manoel Serafim
- * SPDX-License-Identifier: GPL-3.0-only
+ * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 #ifndef CELER_DIRECTIVES_H_
 #define CELER_DIRECTIVES_H_
