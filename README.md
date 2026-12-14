@@ -1,5 +1,9 @@
 # celer
 
+[![CI](https://github.com/labs-core/celer/actions/workflows/ci.yml/badge.svg)](https://github.com/labs-core/celer/actions/workflows/ci.yml)
+![Standard](https://img.shields.io/badge/HDL%20%2F%20C-VHDL--93%20%2B%20C11-blue)
+![License](https://img.shields.io/badge/license-AGPL--3.0--or--later-green)
+
 Bare-metal Zynq-7020 (XC7Z020-CLG400-2) firmware and VHDL-93 platform.
 
 ## Purpose
