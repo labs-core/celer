@@ -1,15 +1,20 @@
---! @file      celer_axi_probe.vhd
+--! @file      probe.vhd
 --! @brief     AXI4-Lite platform bring-up probe peripheral for Zynq-7020 PL.
 --! @see       ARM IHI 0022E (AMBA AXI4-Lite), AMD UG585 (Zynq-7000 TRM)
---! @Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
+--!
+--! @copyright (C) Core Labs
+--!            All rights reserved.
+--!
 --! @author    Manoel Serafim
+--! @email     manoel.serafim@proton.me
+--! @github    https://github.com/manoel-serafim
 --! SPDX-License-Identifier: AGPL-3.0-or-later
 
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
-use work.celer_axi_pkg.all;
+use work.celer_axi_package.all;
 
 --! @brief   32-bit AXI4-Lite subordinate mapped at 0x43C0_0000 on Zynq M_AXI_GP0.
 --! @see     ARM IHI 0022E Section B1.1, AMD UG585 Table 4-1, RTCA DO-254
@@ -49,12 +54,12 @@ entity celer_axi_probe is
         s_axi_rready  : in  std_logic
     );
 
-    -- Vivado IP Integrator interface binding (AMD UG994)
+    -- Vivado IP Integrator interface binding (IEEE 1076-1993 entity scope, AMD UG994)
     attribute X_INTERFACE_INFO      : string;
     attribute X_INTERFACE_PARAMETER : string;
 
     attribute X_INTERFACE_INFO      of s_axi_aclk    : signal is "xilinx.com:signal:clock:1.0 s_axi_aclk CLK";
-    attribute X_INTERFACE_PARAMETER of s_axi_aclk    : signal is "ASSOCIATED_BUSIF s_axi, ASSOCIATED_RESET s_axi_aresetn";
+    attribute X_INTERFACE_PARAMETER of s_axi_aclk    : signal is "ASSOCIATED_BUSIF s_axi, ASSOCIATED_RESET s_axi_aresetn, FREQ_HZ 100000000";
 
     attribute X_INTERFACE_INFO      of s_axi_aresetn : signal is "xilinx.com:signal:reset:1.0 s_axi_aresetn RST";
     attribute X_INTERFACE_PARAMETER of s_axi_aresetn : signal is "POLARITY ACTIVE_LOW";
@@ -83,51 +88,51 @@ end entity celer_axi_probe;
 
 architecture rtl of celer_axi_probe is
 
-    signal awready_reg        : std_logic := '0';
-    signal wready_reg         : std_logic := '0';
-    signal bvalid_reg         : std_logic := '0';
-    signal arready_reg        : std_logic := '0';
-    signal rvalid_reg         : std_logic := '0';
-    signal rdata_reg          : std_logic_vector(C_S_AXI_DATA_WIDTH - 1 downto 0) := (others => '0');
+    signal awready_reg           : std_logic := '0';
+    signal wready_reg            : std_logic := '0';
+    signal bvalid_reg            : std_logic := '0';
+    signal arready_reg           : std_logic := '0';
+    signal rvalid_reg            : std_logic := '0';
+    signal rdata_reg             : std_logic_vector(C_S_AXI_DATA_WIDTH - 1 downto 0) := (others => '0');
 
-    signal write_enable_reg   : std_logic := '1';
-    signal write_address_reg  : std_logic_vector(C_S_AXI_ADDR_WIDTH - 1 downto 0) := (others => '0');
-    signal read_enable_reg    : std_logic := '1';
-    signal read_address_reg   : std_logic_vector(C_S_AXI_ADDR_WIDTH - 1 downto 0) := (others => '0');
+    signal write_enable_reg      : std_logic := '1';
+    signal write_address_reg     : std_logic_vector(C_S_AXI_ADDR_WIDTH - 1 downto 0) := (others => '0');
+    signal read_enable_reg       : std_logic := '1';
+    signal read_address_reg      : std_logic_vector(C_S_AXI_ADDR_WIDTH - 1 downto 0) := (others => '0');
 
-    signal register_scratch   : std_logic_vector(C_S_AXI_DATA_WIDTH - 1 downto 0) := (others => '0');
-    signal register_operand_a : std_logic_vector(C_S_AXI_DATA_WIDTH - 1 downto 0) := (others => '0');
-    signal register_operand_b : std_logic_vector(C_S_AXI_DATA_WIDTH - 1 downto 0) := (others => '0');
+    signal scratch_reg           : std_logic_vector(C_S_AXI_DATA_WIDTH - 1 downto 0) := (others => '0');
+    signal operand_a_reg         : std_logic_vector(C_S_AXI_DATA_WIDTH - 1 downto 0) := (others => '0');
+    signal operand_b_reg         : std_logic_vector(C_S_AXI_DATA_WIDTH - 1 downto 0) := (others => '0');
 
-    signal cycle_counter      : unsigned(63 downto 0) := (others => '0');
-    signal cycle_high_shadow  : std_logic_vector(31 downto 0) := (others => '0');
+    signal cycle_counter_reg     : unsigned(63 downto 0) := (others => '0');
+    signal cycle_high_shadow_reg : std_logic_vector(31 downto 0) := (others => '0');
 
 begin
 
-    assert C_S_AXI_DATA_WIDTH = C_AXI_DATA_WIDTH
+    assert C_S_AXI_DATA_WIDTH = CELER_AXI_DATA_WIDTH
         report "celer_axi_probe: C_S_AXI_DATA_WIDTH must equal 32 bits"
         severity failure;
 
-    assert C_S_AXI_ADDR_WIDTH >= C_PROBE_ADDR_WIDTH
+    assert C_S_AXI_ADDR_WIDTH >= CELER_AXI_PROBE_ADDR_WIDTH
         report "celer_axi_probe: C_S_AXI_ADDR_WIDTH must be at least 5 bits"
         severity failure;
 
     s_axi_awready <= awready_reg;
     s_axi_wready  <= wready_reg;
-    s_axi_bresp   <= C_AXI_RESP_OKAY;
+    s_axi_bresp   <= CELER_AXI_RESP_OKAY;
     s_axi_bvalid  <= bvalid_reg;
     s_axi_arready <= arready_reg;
     s_axi_rdata   <= rdata_reg;
-    s_axi_rresp   <= C_AXI_RESP_OKAY;
+    s_axi_rresp   <= CELER_AXI_RESP_OKAY;
     s_axi_rvalid  <= rvalid_reg;
 
     process_cycle_counter : process(s_axi_aclk)
     begin
         if rising_edge(s_axi_aclk) then
             if s_axi_aresetn = '0' then
-                cycle_counter <= (others => '0');
+                cycle_counter_reg <= (others => '0');
             else
-                cycle_counter <= cycle_counter + 1;
+                cycle_counter_reg <= cycle_counter_reg + 1;
             end if;
         end if;
     end process process_cycle_counter;
@@ -138,14 +143,14 @@ begin
     begin
         if rising_edge(s_axi_aclk) then
             if s_axi_aresetn = '0' then
-                awready_reg        <= '0';
-                wready_reg         <= '0';
-                bvalid_reg         <= '0';
-                write_enable_reg   <= '1';
-                write_address_reg  <= (others => '0');
-                register_scratch   <= (others => '0');
-                register_operand_a <= (others => '0');
-                register_operand_b <= (others => '0');
+                awready_reg       <= '0';
+                wready_reg        <= '0';
+                bvalid_reg        <= '0';
+                write_enable_reg  <= '1';
+                write_address_reg <= (others => '0');
+                scratch_reg       <= (others => '0');
+                operand_a_reg     <= (others => '0');
+                operand_b_reg     <= (others => '0');
             else
                 if (awready_reg = '0' and s_axi_awvalid = '1' and s_axi_wvalid = '1' and write_enable_reg = '1') then
                     awready_reg       <= '1';
@@ -161,14 +166,14 @@ begin
                 end if;
 
                 if (awready_reg = '1' and s_axi_awvalid = '1' and wready_reg = '1' and s_axi_wvalid = '1') then
-                    word_index := write_address_reg(C_PROBE_ADDR_WIDTH - 1 downto 2);
+                    word_index := write_address_reg(CELER_AXI_PROBE_ADDR_WIDTH - 1 downto 2);
                     case word_index is
-                        when C_PROBE_IDX_SCRATCH =>
-                            register_scratch   <= apply_wstrb(register_scratch, s_axi_wdata, s_axi_wstrb);
-                        when C_PROBE_IDX_OP_A =>
-                            register_operand_a <= apply_wstrb(register_operand_a, s_axi_wdata, s_axi_wstrb);
-                        when C_PROBE_IDX_OP_B =>
-                            register_operand_b <= apply_wstrb(register_operand_b, s_axi_wdata, s_axi_wstrb);
+                        when CELER_AXI_PROBE_IDX_SCRATCH =>
+                            scratch_reg   <= CELER_AXI_apply_wstrb(scratch_reg, s_axi_wdata, s_axi_wstrb);
+                        when CELER_AXI_PROBE_IDX_OP_A =>
+                            operand_a_reg <= CELER_AXI_apply_wstrb(operand_a_reg, s_axi_wdata, s_axi_wstrb);
+                        when CELER_AXI_PROBE_IDX_OP_B =>
+                            operand_b_reg <= CELER_AXI_apply_wstrb(operand_b_reg, s_axi_wdata, s_axi_wstrb);
                         when others =>
                             null;
                     end case;
@@ -189,12 +194,12 @@ begin
     begin
         if rising_edge(s_axi_aclk) then
             if s_axi_aresetn = '0' then
-                arready_reg       <= '0';
-                read_enable_reg   <= '1';
-                read_address_reg  <= (others => '0');
-                rvalid_reg        <= '0';
-                rdata_reg         <= (others => '0');
-                cycle_high_shadow <= (others => '0');
+                arready_reg           <= '0';
+                read_enable_reg       <= '1';
+                read_address_reg      <= (others => '0');
+                rvalid_reg            <= '0';
+                rdata_reg             <= (others => '0');
+                cycle_high_shadow_reg <= (others => '0');
             else
                 if (arready_reg = '0' and s_axi_arvalid = '1' and read_enable_reg = '1') then
                     arready_reg      <= '1';
@@ -208,25 +213,25 @@ begin
                 end if;
 
                 if (arready_reg = '1' and s_axi_arvalid = '1' and rvalid_reg = '0') then
-                    word_index := read_address_reg(C_PROBE_ADDR_WIDTH - 1 downto 2);
+                    word_index := read_address_reg(CELER_AXI_PROBE_ADDR_WIDTH - 1 downto 2);
                     case word_index is
-                        when C_PROBE_IDX_ID =>
-                            rdata_reg <= C_PROBE_MAGIC_ID;
-                        when C_PROBE_IDX_VERSION =>
-                            rdata_reg <= C_PROBE_VERSION;
-                        when C_PROBE_IDX_SCRATCH =>
-                            rdata_reg <= register_scratch;
-                        when C_PROBE_IDX_CYCLE_LO =>
-                            rdata_reg         <= std_logic_vector(cycle_counter(31 downto 0));
-                            cycle_high_shadow <= std_logic_vector(cycle_counter(63 downto 32));
-                        when C_PROBE_IDX_CYCLE_HI =>
-                            rdata_reg <= cycle_high_shadow;
-                        when C_PROBE_IDX_OP_A =>
-                            rdata_reg <= register_operand_a;
-                        when C_PROBE_IDX_OP_B =>
-                            rdata_reg <= register_operand_b;
-                        when C_PROBE_IDX_RES_XOR =>
-                            rdata_reg <= register_operand_a xor register_operand_b;
+                        when CELER_AXI_PROBE_IDX_ID =>
+                            rdata_reg <= CELER_AXI_PROBE_MAGIC_ID;
+                        when CELER_AXI_PROBE_IDX_VERSION =>
+                            rdata_reg <= CELER_AXI_PROBE_VERSION;
+                        when CELER_AXI_PROBE_IDX_SCRATCH =>
+                            rdata_reg <= scratch_reg;
+                        when CELER_AXI_PROBE_IDX_CYCLE_LO =>
+                            rdata_reg             <= std_logic_vector(cycle_counter_reg(31 downto 0));
+                            cycle_high_shadow_reg <= std_logic_vector(cycle_counter_reg(63 downto 32));
+                        when CELER_AXI_PROBE_IDX_CYCLE_HI =>
+                            rdata_reg <= cycle_high_shadow_reg;
+                        when CELER_AXI_PROBE_IDX_OP_A =>
+                            rdata_reg <= operand_a_reg;
+                        when CELER_AXI_PROBE_IDX_OP_B =>
+                            rdata_reg <= operand_b_reg;
+                        when CELER_AXI_PROBE_IDX_RES_XOR =>
+                            rdata_reg <= operand_a_reg xor operand_b_reg;
                         when others =>
                             rdata_reg <= (others => '0');
                     end case;
