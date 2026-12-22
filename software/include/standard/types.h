@@ -2,12 +2,17 @@
  * @file      types.h
  * @brief     Freestanding fixed-width types, MMIO qualifiers, and status codes.
  * @see       ISO/IEC 9899:2011, ARM IHI 0042F Section 4.1
- * @Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
+ *
+ * @copyright (C) Core Labs
+ *            All rights reserved.
+ *
  * @author    Manoel Serafim
+ * @email     manoel.serafim@proton.me
+ * @github    https://github.com/manoel-serafim
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-#ifndef CELER_TYPES_H_
-#define CELER_TYPES_H_
+#ifndef CELER_STD_TYPES_H_
+#define CELER_STD_TYPES_H_
 
 #ifndef NULL
     #define NULL ((void *) 0)
@@ -36,7 +41,9 @@ typedef enum {
     CELER_OK          = 0U,
     CELER_ERR_TIMEOUT = 1U,
     CELER_ERR_NULL    = 2U,
-    CELER_ERR_FAULT   = 3U
+    CELER_ERR_FAULT   = 3U,
+    CELER_ERR_AUTH    = 4U,
+    CELER_ERR_INVALID = 5U
 } celer_status_t;
 
 _Static_assert(sizeof(uint8_t)  == 1U, "uint8_t != 1B");
@@ -44,4 +51,4 @@ _Static_assert(sizeof(uint16_t) == 2U, "uint16_t != 2B");
 _Static_assert(sizeof(uint32_t) == 4U, "uint32_t != 4B");
 _Static_assert(sizeof(uint64_t) == 8U, "uint64_t != 8B");
 
-#endif /* CELER_TYPES_H_ */
+#endif /* CELER_STD_TYPES_H_ */

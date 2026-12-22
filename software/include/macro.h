@@ -2,18 +2,24 @@
  * @file      macro.h
  * @brief     Compiler attributes, ARMv7-A barriers, CPSR IRQ masking, and MMIO accessors.
  * @see       ARM DDI 0406C Sections A8.8.42, A8.8.43, A8.8.53, B9.3
- * @Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
+ *
+ * @copyright (C) Core Labs
+ *            All rights reserved.
+ *
  * @author    Manoel Serafim
+ * @email     manoel.serafim@proton.me
+ * @github    https://github.com/manoel-serafim
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 #ifndef CELER_MACRO_H_
 #define CELER_MACRO_H_
 
-#include "types.h"
+#include "standard/types.h"
 
 #define CELER_ATTR_INLINE     static inline __attribute__((always_inline))
 #define CELER_ATTR_NOINLINE   __attribute__((noinline))
 #define CELER_ATTR_ALIGNED(n) __attribute__((aligned(n)))
+#define CELER_ATTR_VOLATILE   volatile
 #define CELER_ATTR_NORETURN   _Noreturn
 
 #define CELER_BIT(bit_index)                (1U << (bit_index))
