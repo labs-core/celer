@@ -1,17 +1,22 @@
---! @file      tb_axi_lite_bfm_pkg.vhd
---! @brief     AMBA AXI4-Lite Manager Bus Functional Model (BFM) for GHDL.
+--! @file      axi_lite_bfm.vhd
+--! @brief     AMBA AXI4-Lite Manager Bus Functional Model (BFM) for VHDL testbenches.
 --! @see       ARM IHI 0022E Sections A3.2.1, A3.3.1, and A3.4.3
---! @Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
+--!
+--! @copyright (C) Core Labs
+--!            All rights reserved.
+--!
 --! @author    Manoel Serafim
+--! @email     manoel.serafim@proton.me
+--! @github    https://github.com/manoel-serafim
 --! SPDX-License-Identifier: AGPL-3.0-or-later
 
 library ieee;
 use ieee.std_logic_1164.all;
 
-use work.celer_axi_pkg.all;
+use work.celer_axi_package.all;
 
 --! @brief AXI4-Lite Manager BFM supporting skewed AW/W arrival and BREADY/RREADY backpressure.
-package tb_axi_lite_bfm_pkg is
+package celer_tb_axi_lite_bfm is
 
     --! @brief     Execute an AXI4-Lite write with optional channel skew and BREADY backpressure.
     --! @see       ARM IHI 0022E Sections A3.2.1, A3.3.1, and A3.4.3
@@ -22,7 +27,7 @@ package tb_axi_lite_bfm_pkg is
     --! @param[in]  aw_delay        Cycles to delay AWVALID (tests W-before-AW).
     --! @param[in]  w_delay         Cycles to delay WVALID (tests AW-before-W).
     --! @param[in]  bready_delay    Cycles to withhold BREADY after BVALID rises.
-    procedure axi_lite_write (
+    procedure CELER_TB_axi_lite_write (
         signal   clock        : in  std_logic;
         signal   awaddr       : out std_logic_vector;
         signal   awvalid      : out std_logic;
@@ -48,7 +53,7 @@ package tb_axi_lite_bfm_pkg is
     --! @param[in]  address         Target byte address.
     --! @param[out] data            32-bit read data returned by subordinate.
     --! @param[in]  rready_delay    Cycles to withhold RREADY after RVALID rises.
-    procedure axi_lite_read (
+    procedure CELER_TB_axi_lite_read (
         signal   clock        : in  std_logic;
         signal   araddr       : out std_logic_vector;
         signal   arvalid      : out std_logic;
@@ -62,11 +67,11 @@ package tb_axi_lite_bfm_pkg is
         constant rready_delay : in  natural := 0
     );
 
-end package tb_axi_lite_bfm_pkg;
+end package celer_tb_axi_lite_bfm;
 
-package body tb_axi_lite_bfm_pkg is
+package body celer_tb_axi_lite_bfm is
 
-    procedure axi_lite_write (
+    procedure CELER_TB_axi_lite_write (
         signal   clock        : in  std_logic;
         signal   awaddr       : out std_logic_vector;
         signal   awvalid      : out std_logic;
@@ -156,13 +161,13 @@ package body tb_axi_lite_bfm_pkg is
             wait until rising_edge(clock);
         end if;
 
-        assert bresp = C_AXI_RESP_OKAY
+        assert bresp = CELER_AXI_RESP_OKAY
             report "BFM: AXI write BRESP != OKAY"
             severity failure;
         bready <= '0';
-    end procedure axi_lite_write;
+    end procedure CELER_TB_axi_lite_write;
 
-    procedure axi_lite_read (
+    procedure CELER_TB_axi_lite_read (
         signal   clock        : in  std_logic;
         signal   araddr       : out std_logic_vector;
         signal   arvalid      : out std_logic;
@@ -213,11 +218,11 @@ package body tb_axi_lite_bfm_pkg is
             wait until rising_edge(clock);
         end if;
 
-        assert rresp = C_AXI_RESP_OKAY
+        assert rresp = CELER_AXI_RESP_OKAY
             report "BFM: AXI read RRESP != OKAY"
             severity failure;
         data   := rdata;
         rready <= '0';
-    end procedure axi_lite_read;
+    end procedure CELER_TB_axi_lite_read;
 
-end package body tb_axi_lite_bfm_pkg;
+end package body celer_tb_axi_lite_bfm;
