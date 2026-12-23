@@ -1,13 +1,14 @@
 # Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# (C) 2026 Manoel Serafim â€” Bare-metal Cortex-A9 LLVM build (DO-178C)
+# (C) 2026 Manoel Serafim — Bare-metal Cortex-A9 LLVM build (DO-178C)
 
 APPLICATION ?= bringup
 
 SOFTWARE_DIRECTORY    := .
 INCLUDE_DIRECTORY     := $(SOFTWARE_DIRECTORY)/include
-HAL_DIRECTORY         := $(SOFTWARE_DIRECTORY)/hal
-APPLICATION_ROOT      := $(SOFTWARE_DIRECTORY)/application
+SOURCE_DIRECTORY      := $(SOFTWARE_DIRECTORY)/source
+HAL_DIRECTORY         := $(SOURCE_DIRECTORY)/hal
+APPLICATION_ROOT      := $(SOURCE_DIRECTORY)/application
 APPLICATION_DIRECTORY := $(APPLICATION_ROOT)/$(APPLICATION)
 APPLICATION_MAKEFILE  := $(APPLICATION_DIRECTORY)/application.mk
 LINKER_SCRIPT         := $(SOFTWARE_DIRECTORY)/linker/Z7020.ld
@@ -49,7 +50,7 @@ COMPILER_FLAGS := -Wall -Wextra -Werror \
                   -Wmissing-prototypes -Wnull-dereference -Wshadow \
                   -Wsign-compare -Wstrict-aliasing -Wuninitialized \
                   -Wunused-variable -MMD -MP -g \
-                  -I$(SOFTWARE_DIRECTORY) -I$(INCLUDE_DIRECTORY)
+                  -I$(INCLUDE_DIRECTORY)
 
 ASSEMBLER_FLAGS := -target armv7a-none-eabi -mcpu=cortex-a9 -marm -mfloat-abi=soft -g
 LINKER_FLAGS    := -T $(LINKER_SCRIPT) -nostdlib --gc-sections -Map=$(MEMORY_MAP)
@@ -66,8 +67,8 @@ COMPILER_FLAGS += $(APPLICATION_CFLAGS)
 C_SOURCES        := $(call recursive_wildcard,$(HAL_DIRECTORY),*.c) $(APPLICATION_C_SOURCES)
 ASSEMBLY_SOURCES := $(call recursive_wildcard,$(HAL_DIRECTORY),*.S)
 
-OBJECTS      := $(patsubst $(SOFTWARE_DIRECTORY)/%.S,$(OBJECT_DIRECTORY)/%.o,$(ASSEMBLY_SOURCES))
-OBJECTS      += $(patsubst $(SOFTWARE_DIRECTORY)/%.c,$(OBJECT_DIRECTORY)/%.o,$(C_SOURCES))
+OBJECTS      := $(patsubst $(SOURCE_DIRECTORY)/%.S,$(OBJECT_DIRECTORY)/%.o,$(ASSEMBLY_SOURCES))
+OBJECTS      += $(patsubst $(SOURCE_DIRECTORY)/%.c,$(OBJECT_DIRECTORY)/%.o,$(C_SOURCES))
 DEPENDENCIES := $(OBJECTS:.o=.d)
 
 all: $(ELF_IMAGE) $(BINARY_IMAGE) $(DISASSEMBLY)
@@ -82,11 +83,11 @@ $(BINARY_IMAGE): $(ELF_IMAGE)
 $(DISASSEMBLY): $(ELF_IMAGE)
 	$(OBJDUMP) -d -S $< > $@
 
-$(OBJECT_DIRECTORY)/%.o: $(SOFTWARE_DIRECTORY)/%.c
+$(OBJECT_DIRECTORY)/%.o: $(SOURCE_DIRECTORY)/%.c
 	@$(MAKE_DIRECTORY) $(dir $@)
 	$(COMPILER) $(COMPILER_FLAGS) -c $< -o $@
 
-$(OBJECT_DIRECTORY)/%.o: $(SOFTWARE_DIRECTORY)/%.S
+$(OBJECT_DIRECTORY)/%.o: $(SOURCE_DIRECTORY)/%.S
 	@$(MAKE_DIRECTORY) $(dir $@)
 	$(COMPILER) $(ASSEMBLER_FLAGS) -c $< -o $@
 
