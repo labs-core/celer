@@ -2,12 +2,17 @@
  * @file      uart1.c
  * @brief     Zynq-7000 PS UART1 bounded-polling driver implementation.
  * @see       AMD UG585 Chapter 19 & Appendix B.33
- * @Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
+ *
+ * @copyright (C) Core Labs
+ *            All rights reserved.
+ *
  * @author    Manoel Serafim
+ * @email     manoel.serafim@proton.me
+ * @github    https://github.com/manoel-serafim
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-#include "hal/uart/uart1.h"
-#include "directives.h"
+#include "celer/uart/uart1.h"
+#include "define.h"
 #include "macro.h"
 
 /* Cadence UART1 register offsets and bitfields (AMD UG585 Appendix B.33) */
@@ -23,7 +28,7 @@
 #define UART_STATUS_RX_EMPTY   CELER_BIT(1U)
 #define UART_STATUS_TX_FULL    CELER_BIT(4U)
 
-celer_status_t uart1_init(void)
+celer_status_t CELER_UART1_init(void)
 {
     uint32_t timeout = CELER_UART_TIMEOUT_LOOPS;
 
@@ -45,7 +50,7 @@ celer_status_t uart1_init(void)
     return CELER_OK;
 }
 
-celer_status_t uart1_putc(char character)
+celer_status_t CELER_UART1_putc(char character)
 {
     uint32_t timeout = CELER_UART_TIMEOUT_LOOPS;
 
@@ -60,7 +65,7 @@ celer_status_t uart1_putc(char character)
     return CELER_OK;
 }
 
-celer_status_t uart1_puts(const char *text)
+celer_status_t CELER_UART1_puts(const char *text)
 {
     celer_status_t status = CELER_OK;
 
@@ -70,10 +75,10 @@ celer_status_t uart1_puts(const char *text)
 
     while ((*text != '\0') && (status == CELER_OK)) {
         if (*text == '\n') {
-            status = uart1_putc('\r');
+            status = CELER_UART1_putc('\r');
         }
         if (status == CELER_OK) {
-            status = uart1_putc(*text);
+            status = CELER_UART1_putc(*text);
         }
         text++;
     }
@@ -81,25 +86,25 @@ celer_status_t uart1_puts(const char *text)
     return status;
 }
 
-void uart1_put_hex32(uint32_t value)
+void CELER_UART1_put_hex32(uint32_t value)
 {
     static const char hex_digits[] = "0123456789ABCDEF";
-    (void) uart1_puts("0x");
+    (void) CELER_UART1_puts("0x");
     for (int32_t bit_shift = 28; bit_shift >= 0; bit_shift -= 4) {
-        (void) uart1_putc(hex_digits[(value >> (uint32_t) bit_shift) & 0xFU]);
+        (void) CELER_UART1_putc(hex_digits[(value >> (uint32_t) bit_shift) & 0xFU]);
     }
 }
 
-void uart1_put_hex64(uint64_t value)
+void CELER_UART1_put_hex64(uint64_t value)
 {
     static const char hex_digits[] = "0123456789ABCDEF";
-    (void) uart1_puts("0x");
+    (void) CELER_UART1_puts("0x");
     for (int32_t bit_shift = 60; bit_shift >= 0; bit_shift -= 4) {
-        (void) uart1_putc(hex_digits[(value >> (uint32_t) bit_shift) & 0xFU]);
+        (void) CELER_UART1_putc(hex_digits[(value >> (uint32_t) bit_shift) & 0xFU]);
     }
 }
 
-bool_t uart1_getc_try(char *output_character)
+bool_t CELER_UART1_getc_try(char *output_character)
 {
     if (output_character == NULL) {
         return CELER_FALSE;
