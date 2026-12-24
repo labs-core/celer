@@ -10,13 +10,23 @@ set output_directory   "$root_directory/build/hardware"
 set vivado_directory   "$output_directory/vivado"
 set report_directory   "$output_directory/reports"
 
+set build_jobs 4
+if {[info exists ::env(CELER_VIVADO_JOBS)] && [string is integer -strict $::env(CELER_VIVADO_JOBS)] && $::env(CELER_VIVADO_JOBS) > 0} {
+    set build_jobs $::env(CELER_VIVADO_JOBS)
+} elseif {[info exists ::env(NUMBER_OF_PROCESSORS)] && [string is integer -strict $::env(NUMBER_OF_PROCESSORS)]} {
+    set build_jobs [expr {$::env(NUMBER_OF_PROCESSORS) > 8 ? 8 : $::env(NUMBER_OF_PROCESSORS)}]
+}
+
 file mkdir $vivado_directory
 create_project celer_hardware $vivado_directory -part xc7z020clg400-2 -force
 set_property target_language VHDL [current_project]
 
 add_files -norecurse [list \
-    "$hardware_directory/rtl/celer_axi_pkg.vhd" \
-    "$hardware_directory/rtl/celer_axi_probe.vhd" \
+    "$hardware_directory/source/axi/package.vhd" \
+    "$hardware_directory/source/axi/probe.vhd" \
+    "$hardware_directory/source/ascon/package.vhd" \
+    "$hardware_directory/source/ascon/core.vhd" \
+    "$hardware_directory/source/axi/ascon.vhd" \
 ]
 add_files -fileset constrs_1 -norecurse [list "$hardware_directory/constraints/plutosky_7020.xdc"]
 
@@ -60,22 +70,39 @@ apply_bd_automation -rule xilinx.com:bd_rule:processing_system7 -config { \
     Slave "Disable" \
 } [get_bd_cells sys_ps7]
 
-create_bd_cell -type module -reference celer_axi_probe celer_probe_0
+create_bd_cell -type module -reference celer_axi_probe axi_probe_0
+create_bd_cell -type module -reference celer_axi_ascon axi_ascon_0
 
 apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config { \
     Clk_master {/sys_ps7/FCLK_CLK0 (100 MHz)} \
     Clk_slave  {Auto} \
     Clk_xbar   {Auto} \
     Master     {/sys_ps7/M_AXI_GP0} \
-    Slave      {/celer_probe_0/s_axi} \
+    Slave      {/axi_probe_0/s_axi} \
     ddr_seg    {Auto} \
     intc_ip    {New AXI Interconnect} \
     master_apm {0} \
-} [get_bd_intf_pins celer_probe_0/s_axi]
+} [get_bd_intf_pins axi_probe_0/s_axi]
 
-# Pin probe base address to 0x43C0_0000 (matches software/include/directives.h CELER_PL_PROBE_BASE)
-set_property offset 0x43C00000 [get_bd_addr_segs {sys_ps7/Data/SEG_celer_probe_0_reg0}]
-set_property range  4K         [get_bd_addr_segs {sys_ps7/Data/SEG_celer_probe_0_reg0}]
+apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config { \
+    Clk_master {/sys_ps7/FCLK_CLK0 (100 MHz)} \
+    Clk_slave  {Auto} \
+    Clk_xbar   {Auto} \
+    Master     {/sys_ps7/M_AXI_GP0} \
+    Slave      {/axi_ascon_0/s_axi} \
+    ddr_seg    {Auto} \
+    intc_ip    {Auto} \
+    master_apm {0} \
+} [get_bd_intf_pins axi_ascon_0/s_axi]
+
+# Pin PL peripheral base addresses (must match software/include/define.h)
+set probe_segment [get_bd_addr_segs -of_objects [get_bd_addr_spaces sys_ps7/Data] -filter {NAME =~ *axi_probe_0*}]
+set_property offset 0x43C00000 $probe_segment
+set_property range  4K         $probe_segment
+
+set ascon_segment [get_bd_addr_segs -of_objects [get_bd_addr_spaces sys_ps7/Data] -filter {NAME =~ *axi_ascon_0*}]
+set_property offset 0x43C10000 $ascon_segment
+set_property range  4K         $ascon_segment
 
 validate_bd_design
 save_bd_design
@@ -85,8 +112,8 @@ add_files -norecurse "$vivado_directory/celer_hardware.gen/sources_1/bd/celer_sy
 set_property top celer_system_wrapper [current_fileset]
 update_compile_order -fileset sources_1
 
-# Implement and enforce timing closure before bitstream generation (DO-254-6.3)
-launch_runs impl_1 -to_step route_design -jobs 4
+# Implement and enforce timing, methodology, and DRC closure before bitstream generation (DO-254-6.3)
+launch_runs impl_1 -to_step route_design -jobs $build_jobs
 wait_on_run impl_1
 
 if {[get_property PROGRESS [get_runs impl_1]] != "100%"} {
@@ -96,6 +123,7 @@ if {[get_property PROGRESS [get_runs impl_1]] != "100%"} {
 open_run impl_1
 
 file mkdir $report_directory
+report_methodology    -file "$report_directory/methodology.rpt"
 report_timing_summary -delay_type min_max -report_unconstrained -check_timing_verbose -max_paths 10 -file "$report_directory/timing_summary.rpt"
 report_utilization    -hierarchical -file "$report_directory/utilization.rpt"
 report_drc            -file "$report_directory/drc.rpt"
@@ -103,12 +131,17 @@ report_cdc            -details -file "$report_directory/cdc.rpt"
 
 set worst_setup_slack [get_property SLACK [get_timing_paths -max_paths 1 -nworst 1 -setup]]
 set worst_hold_slack  [get_property SLACK [get_timing_paths -max_paths 1 -nworst 1 -hold]]
-puts "INFO: Timing closure check -> worst_setup_slack = $worst_setup_slack ns, worst_hold_slack = $worst_hold_slack ns"
-if {$worst_setup_slack < 0.0 || $worst_hold_slack < 0.0} {
-    error "FAIL: Timing closure failed (setup=$worst_setup_slack ns, hold=$worst_hold_slack ns). Bitstream aborted."
+set total_pw_slack    [get_property STATS.TPWS [get_runs impl_1]]
+set drc_errors        [get_drc_violations -quiet -filter {SEVERITY == "Error"}]
+puts "INFO: Closure check -> WNS = $worst_setup_slack ns, WHS = $worst_hold_slack ns, TPWS = $total_pw_slack ns, DRC errors = [llength $drc_errors]"
+if {$worst_setup_slack < 0.0 || $worst_hold_slack < 0.0 || ($total_pw_slack ne "" && $total_pw_slack < 0.0)} {
+    error "FAIL: Timing closure failed (WNS=$worst_setup_slack ns, WHS=$worst_hold_slack ns, TPWS=$total_pw_slack ns). Bitstream aborted."
+}
+if {[llength $drc_errors] > 0} {
+    error "FAIL: [llength $drc_errors] DRC error(s) found. See $report_directory/drc.rpt. Bitstream aborted."
 }
 
-launch_runs impl_1 -to_step write_bitstream -jobs 4
+launch_runs impl_1 -to_step write_bitstream -jobs $build_jobs
 wait_on_run impl_1
 
 if {[get_property PROGRESS [get_runs impl_1]] != "100%"} {

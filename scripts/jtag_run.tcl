@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Manoel Augusto de Souza Serafim - Core Labs
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Volatile XSDB JTAG loader for PlutoSky-7020 (does not touch QSPI/SD)
+# Volatile XSDB JTAG loader for PlutoSky-7020
 # Usage: xsdb scripts/jtag_run.tcl
 
 set script_directory [file dirname [file normalize [info script]]]
@@ -10,7 +10,13 @@ set hardware_archive "$root_directory/build/hardware/celer.xsa"
 set elf_image        "$root_directory/build/software/images/CELER.elf"
 set ps7_init_script  "$root_directory/build/hardware/ps7_init.tcl"
 
-if {![file exists $ps7_init_script]} {
+foreach required_file [list $bitstream_file $hardware_archive $elf_image] {
+    if {![file exists $required_file]} {
+        error "FAIL: Required artifact not found: $required_file"
+    }
+}
+
+if {![file exists $ps7_init_script] || [file mtime $hardware_archive] > [file mtime $ps7_init_script]} {
     set unpack_directory "$root_directory/build/hardware/xsa_unpacked"
     file mkdir $unpack_directory
     exec python -c "import zipfile; zipfile.ZipFile('$hardware_archive').extract('ps7_init.tcl', '$unpack_directory')"
